@@ -3,7 +3,7 @@
 
 'use strict';
 
-const { escapeHtml } = require('./layout.js');
+const { escapeHtml, plainText } = require('./layout.js');
 
 // The contact page gets three extra things the about page does not: the email
 // address as a large mono mailto link, and the "elsewhere" links underneath.
@@ -30,10 +30,14 @@ function contactExtras(site, position) {
 function page(site, data) {
   const isContact = data.slug === 'contact';
 
+  // The red line beside a single short sentence shrinks to a stray speck, so
+  // very short pages go without it.
+  const isShort = plainText(data.html).length < 80;
+
   const body = [
     '<h1>' + escapeHtml(data.title) + '</h1>',
     isContact ? contactExtras(site, 'top') : '',
-    '<div class="prose">' + data.html + '</div>',
+    '<div class="prose' + (isShort ? ' no-rail' : '') + '">' + data.html + '</div>',
     isContact ? contactExtras(site, 'bottom') : '',
   ].filter(function (line) { return line !== ''; }).join('\n');
 
@@ -42,6 +46,7 @@ function page(site, data) {
     title: data.title,
     description: data.summary,
     ogType: 'website',
+    hideElsewhere: isContact,    // the same links are already on this page
     body: body,
   };
 }

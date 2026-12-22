@@ -17,6 +17,7 @@ function notFound(site) {
     title: 'Not here',
     description: 'Page not found.',
     ogType: 'website',
+    noindex: true,
     body: body,
   };
 }

@@ -6,7 +6,7 @@
 
 'use strict';
 
-const { escapeHtml, manifestRow, asset } = require('./layout.js');
+const { escapeHtml, manifestRow, asset, jsonLd } = require('./layout.js');
 
 // The three most recent notes, title and date only. SPEC.md §9.1.
 function recentNotes(notes) {
@@ -49,13 +49,17 @@ function home(site, projects, notes) {
     featured.length
       ? '<h2 class="label">Selected work</h2><ul class="manifest">' + featured.map(manifestRow).join('') + '</ul>'
       : '',
-    '<p class="more"><a href="/work/">All work →</a></p>',
+    // Only when the work page has something this list does not.
+    projects.length > featured.length ? '<p class="more"><a href="/work/">All work →</a></p>' : '',
     recentNotes(notes || []),
   ].filter(function (line) { return line !== ''; }).join('\n');
 
   return {
     path: '/',
-    title: null,                 // the homepage title is just the site name
+    title: null,
+    // What a search result or browser tab shows: the name alone says nothing
+    // about what the person does.
+    fullTitle: site.name + ' — ' + site.role + ', ' + site.location,
     // The homepage has no summary of its own, so its search-result snippet is
     // built from the details in site.json. The tagline alone is too short to
     // tell a stranger who you are. Nothing here is shown on the page itself.
@@ -64,7 +68,17 @@ function home(site, projects, notes) {
     // The signature is the largest thing on the homepage, but it is a CSS
     // background, which the browser would only discover after loading the
     // stylesheet. Naming it here lets the download start straight away.
-    head: '<link rel="preload" as="image" href="' + escapeHtml(asset(site, 'wordmark-static.webp')) + '" fetchpriority="high">',
+    head: '<link rel="preload" as="image" href="' + escapeHtml(asset(site, 'wordmark-static.webp')) + '" fetchpriority="high">' +
+      // Tells search engines this site belongs to a person, and which
+      // profiles elsewhere are the same person.
+      jsonLd({
+        '@type': 'Person',
+        name: site.name,
+        jobTitle: site.role,
+        url: site.domain + '/',
+        homeLocation: { '@type': 'Place', name: site.location },
+        sameAs: (site.elsewhere || []).map(function (e) { return e.url; }),
+      }),
     body: body,
   };
 }

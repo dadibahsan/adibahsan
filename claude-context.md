@@ -38,10 +38,10 @@ One line per decision: what we decided, and why. Newest at the bottom. Updated a
 - Runtime is not shown anywhere: clips are excerpts, so a runtime number was misleading.
 - Year can be a span, e.g. 2025–2026: some work was made over time.
 - Athar copy says "video" and "series", never "film" or "episode": the owner's wording, it is not a film.
-- "A longer look" links to the 3-minute YouTube cut: it is a longer view, not the whole project.
+- The 3-minute YouTube cut sits under "More from the series" with no explanation text: the old "A longer look" wording read as AI slop, and the link title already says it is three minutes.
 - Edits for the Feed: six Instagram links, reels named Edit 01–06, copy says old personal projects: honest and simple; owner does not want them renamed.
 - Éclipse was removed: not ready to show.
-- Work page has one grey line under the list, "A small selection of recent work. More is being added.", from workNote in site.json: honest about a small selection without bragging; only on the Work page, not on each project.
+- The grey line under the Work list was removed 2026-12-22: the owner found it incompetent, and a list needs no excuse. "workNote" in site.json still works if a line is ever wanted.
 
 ## Notes
 - Notes can hold a video with a same-named cover image: for scene breakdowns.
@@ -49,6 +49,9 @@ One line per decision: what we decided, and why. Newest at the bottom. Updated a
 - Titles stay neutral, e.g. "Scene Breakdown: The Day Baghdad Fell": "Taken Apart: Baghdad" felt clickbait.
 - No art credit to Ahnaf Tahmid Rafid on breakdowns: the owner's call.
 - "The Map" note is dated 2026-11-03, the day it was made, and says "dangerously simple composition": the owner's wording and timing.
+
+- The Athar page links to both scene breakdowns under "Scene breakdowns", after the stills: visitors see the finished work first, then how it was made. The notes already link back.
+- The build stops if a project links to a missing or draft note: a dead link would send visitors to the 404 page.
 
 ## Pages and copy
 - Copy is short, plain and not self-praising: visitors are potential clients and it must not sound AI-written.
@@ -66,3 +69,18 @@ One line per decision: what we decided, and why. Newest at the bottom. Updated a
 - Every decision and its reason is logged here in one line when a task finishes: the owner's ground rule.
 - Auto-compact is set to 500k tokens (owner ran /autocompact 500000): saves usage; claude-context.md keeps decisions safe through compaction.
 - Link preview for home, work, about and contact uses the owner's artwork in src/og.jpg (1200x630 JPG), falling back to the signature card if removed: a recognisable face and name stand out in chats.
+
+## Full audit, 2026-12-22
+- Athar and Edits summaries and the Athar process text were shortened, facts kept: capitals, a wall of text and filler read as sloppy.
+- The process text on a project is labelled "Process", not "Notes": it sat under links to the real Notes and confused the two.
+- "All work" on the homepage only shows when the Work page has more than the homepage: it led to the same two projects.
+- Picture descriptions say what is really in each picture: one said Genghis Khan on a horse and there is no horse.
+- Every page shares a 1200x630 JPG with its size stated: LinkedIn ignores WebP and WhatsApp is more reliable with the size.
+- Homepage title says "Creative Director, Dhaka", and search engines get Person and video data: the name alone said nothing in search results.
+- The YouTube script only loads on pages with a YouTube player: no page needs it now.
+- The red line is left out beside a single short line: it shrank to a stray speck.
+- Contact does not repeat Instagram in the footer: it was listed twice on one page.
+- Pages send three standard safety headers, inside the existing page rules: overlapping rules get merged by Cloudflare.
+- The build warns when the footer year is old, but never changes it: the same input must build the same site.
+- npm run check (check.js) looks for broken links, missing descriptions, oversized files and broken design rules: the old checker was lost in a temporary folder.
+- sharp stays on 0.33.5 despite a security notice: it only opens the owner's own pictures, and the newer version could change every image.

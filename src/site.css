@@ -179,16 +179,6 @@ h3 {
 p { margin: 0 0 var(--s4); max-width: var(--w-text); }
 p:last-child { margin-bottom: 0; }
 
-/* Monospace carries every number and label on the site. */
-.meta,
-.mono {
-  font-family: var(--mono);
-  font-size: 0.8125rem;
-  line-height: 1.5;
-  letter-spacing: 0.02em;
-  font-variant-numeric: tabular-nums;
-}
-
 /* Uppercase is used for mono labels only — never for headings. §10.3 */
 .label {
   font-family: var(--mono);
@@ -278,7 +268,7 @@ figure:focus-within img {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s2) var(--s5);
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   padding-bottom: var(--s3);
   border-bottom: 1px solid var(--rule);
@@ -306,6 +296,12 @@ figure:focus-within img {
 
 .site-head nav a,
 .site-head nav [aria-current] { text-decoration-color: var(--rule); }
+
+/* Small links get a taller area to tap. The padding is invisible and moves
+   nothing on the page. */
+.site-head nav a,
+.site-foot a,
+.prevnext a { padding-block: var(--s2); }
 
 /* The current page renders as plain text, not a link. */
 .site-head nav [aria-current] { color: var(--ink-muted); }
@@ -533,6 +529,11 @@ main { padding-top: var(--s8); }          /* major block — §10.4 */
     background: var(--mark);
     z-index: -1;
   }
+
+  /* Beside a single line there is nothing to balance: the rail would shrink
+     to a stray speck. */
+  .no-rail::after,
+  .credits:has(> li:only-child)::after { content: none; }
 }
 
 .prose h2 { margin-top: var(--s6); margin-bottom: var(--s3); }
@@ -596,16 +597,12 @@ figure { margin: 0; }
 /* The media stack: everything after the lead, in the order written in
    projects.json. Pictures sit as bare images at their natural shape; films
    sit in the same 16:9 box the lead uses. One rhythm of space between them,
-   whatever the mix. (.stills is the older name; kept so nothing that still
-   uses it breaks.) */
-.media,
-.stills { margin-top: var(--s6); }
+   whatever the mix. */
+.media { margin-top: var(--s6); }
 
-.media > *,
-.stills img { display: block; margin-bottom: var(--s5); }
+.media > * { display: block; margin-bottom: var(--s5); }
 
-.media > *:last-child,
-.stills img:last-child { margin-bottom: 0; }
+.media > *:last-child { margin-bottom: 0; }
 
 /* A film inside the stack keeps the stack's spacing, not its own. */
 .media > .v { margin-top: 0; }

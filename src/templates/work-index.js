@@ -24,7 +24,7 @@ function workIndex(site, projects) {
   return {
     path: '/work/',
     title: 'Work',
-    description: 'Selected work by ' + site.name + '.',
+    description: 'Selected work by ' + site.name + ': ' + projects.map(function (p) { return p.title + (p.category ? ' (' + p.category + ')' : ''); }).join(', ') + '.',
     ogType: 'website',
     body: body,
   };

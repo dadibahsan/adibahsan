@@ -160,7 +160,7 @@ function film(item, options) {
     ' width="' + width + '" height="' + height + '">',
     '<source src="' + escapeHtml(item.file.url) + '" type="' + escapeHtml(item.file.type) + '">',
     // Shown only by a browser that cannot play the file at all.
-    '<p class="v-fallback"><a href="' + escapeHtml(item.file.url) + '">Download the film</a></p>',
+    '<p class="v-fallback"><a href="' + escapeHtml(item.file.url) + '">Download the video</a></p>',
     '</video>',
     '</figure>',
   ].join('');
@@ -234,6 +234,15 @@ function renderElsewhere(site) {
   return '<p class="elsewhere">' + links.join('<span class="sep" aria-hidden="true"> · </span>') + '</p>';
 }
 
+// A block of facts for search engines (schema.org). It is data, not code: no
+// browser ever runs it. Escaping "<" stops a title containing "</script>" from
+// breaking the page. SPEC.md §14.2.
+function jsonLd(data) {
+  return '<script type="application/ld+json">' +
+    JSON.stringify(Object.assign({ '@context': 'https://schema.org' }, data)).replace(/</g, '\\u003c') +
+    '</script>';
+}
+
 /**
  * Wrap page content in the site shell.
  *
@@ -246,7 +255,7 @@ function layout(site, page) {
   const canonical = site.domain + path;
   const title = page.title
     ? escapeHtml(page.title) + ' — ' + escapeHtml(site.name)
-    : escapeHtml(site.name);
+    : escapeHtml(page.fullTitle || site.name);
 
   // Descriptions are capped at 160 characters — SPEC.md §14.1. Cut at the
   // last whole word rather than mid-word, and mark the cut with an ellipsis.
@@ -254,7 +263,12 @@ function layout(site, page) {
   // Every page gets a picture for link previews: its own (a project's poster),
   // or failing that the site-wide one built from the signature. Without it, a
   // link pasted into WhatsApp or LinkedIn shows as bare text.
+  // Always a 1200x630 JPG: LinkedIn ignores WebP, and WhatsApp is more reliable
+  // when it is told the size and type up front.
   const ogImage = site.domain + (page.ogImage || asset(site, 'og.jpg'));
+
+  // The YouTube player script is only sent to pages that have a YouTube player.
+  const needsPlayer = String(page.body).includes('data-yt="');
 
   return [
     '<!doctype html>',
@@ -264,12 +278,19 @@ function layout(site, page) {
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     '<title>' + title + '</title>',
     '<meta name="description" content="' + description + '">',
-    '<link rel="canonical" href="' + escapeHtml(canonical) + '">',
+    page.noindex
+      ? '<meta name="robots" content="noindex">'
+      : '<link rel="canonical" href="' + escapeHtml(canonical) + '">',
+    '<meta property="og:site_name" content="' + escapeHtml(site.name) + '">',
     '<meta property="og:type" content="' + escapeHtml(page.ogType || 'website') + '">',
-    '<meta property="og:title" content="' + escapeHtml(page.title || site.name) + '">',
+    '<meta property="og:title" content="' + title + '">',
     '<meta property="og:description" content="' + description + '">',
-    ogImage ? '<meta property="og:image" content="' + escapeHtml(ogImage) + '">' : '',
-    '<meta property="og:url" content="' + escapeHtml(canonical) + '">',
+    '<meta property="og:image" content="' + escapeHtml(ogImage) + '">',
+    '<meta property="og:image:type" content="image/jpeg">',
+    '<meta property="og:image:width" content="1200">',
+    '<meta property="og:image:height" content="630">',
+    '<meta property="og:image:alt" content="' + title + '">',
+    page.noindex ? '' : '<meta property="og:url" content="' + escapeHtml(canonical) + '">',
     '<meta name="twitter:card" content="summary_large_image">',
     '<meta name="theme-color" content="#EDEBE4">',
     // The browser-tab icon. Without these, browsers ask for /favicon.ico,
@@ -288,7 +309,7 @@ function layout(site, page) {
     '<link rel="stylesheet" href="' + escapeHtml(asset(site, 'site.css')) + '">',
     // The only JavaScript on the site. "defer" means it never blocks the page
     // from rendering, and it runs after the HTML is in place. SPEC.md §12.2.
-    '<script src="' + escapeHtml(asset(site, 'video.js')) + '" defer></script>',
+    needsPlayer ? '<script src="' + escapeHtml(asset(site, 'video.js')) + '" defer></script>' : '',
     page.head || '',
     '</head>',
     '<body>',
@@ -307,7 +328,7 @@ function layout(site, page) {
     // ---- footer (SPEC.md §9.0) ----
     '<footer class="site-foot">',
     '<p>© ' + escapeHtml(site.year) + ' ' + escapeHtml(site.name) + '<span class="sep" aria-hidden="true"> · </span>' + escapeHtml(site.location) + '</p>',
-    renderElsewhere(site),
+    page.hideElsewhere ? '' : renderElsewhere(site),
     site.footerNote ? '<p class="foot-note">' + escapeHtml(site.footerNote) + '</p>' : '',
     '</footer>',
 
@@ -319,6 +340,7 @@ function layout(site, page) {
 
 module.exports = {
   layout: layout,
+  jsonLd: jsonLd,
   asset: asset,
   mediaUrl: mediaUrl,
   posterUrl: posterUrl,

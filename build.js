@@ -40,7 +40,7 @@ const { marked } = require('marked');    // turns markdown into HTML
 const matter = require('gray-matter');   // reads the front matter block
 
 // Our own templates.
-const { layout, image, film, plainText, posterUrl, posterPreload } = require('./src/templates/layout.js');
+const { layout, image, film, plainText, posterPreload, jsonLd } = require('./src/templates/layout.js');
 const { home } = require('./src/templates/home.js');
 const { workIndex } = require('./src/templates/work-index.js');
 const { project: projectPage } = require('./src/templates/project.js');
@@ -170,6 +170,12 @@ function loadSite() {
   if (site.nav && !Array.isArray(site.nav)) {
     errors.push('✗ content/site.json: "nav" must be a list, e.g. ["work", "notes", "about", "contact"].');
   }
+  // Only a reminder: the year is never filled in from the clock, because the
+  // same input must always build the same site.
+  const thisYear = new Date().getFullYear();
+  if (Number(site.year) < thisYear) {
+    warnings.push('⚠ content/site.json: "year" is ' + site.year + ', so the footer still says © ' + site.year + '. Change it to ' + thisYear + '.');
+  }
   if (site.workNote !== undefined && typeof site.workNote !== 'string') {
     errors.push('✗ content/site.json: "workNote" must be a line of text in quotes, or left out entirely.');
   }
@@ -255,6 +261,29 @@ function checkFilmSize(file, name, errorAt, warningAt) {
       ' MB, very close to Cloudflare\'s 25 MB limit. It will publish, but a slightly longer re-export ' +
       'would stop the whole site publishing. Under 20 MB leaves room.');
   }
+}
+
+const NOTE_LINK = /^\/notes\/([a-z0-9-]+)\/$/;
+
+// A project can link to a note. If that note is missing or still a draft, the
+// link would lead visitors to the 404 page, so the build stops instead.
+function checkNoteLinks(projects, notes) {
+  (projects || []).forEach(function (project) {
+    if (!project || project.draft === true || !Array.isArray(project.media)) return;
+    project.media.forEach(function (item) {
+      if (!item || !Array.isArray(item.links)) return;
+      item.links.forEach(function (link) {
+        const match = link && typeof link.url === 'string' && link.url.match(NOTE_LINK);
+        if (!match) return;
+        const found = (notes || []).find(function (n) { return n.slug === match[1]; });
+        if (!found) {
+          errors.push('✗ Entry "' + project.slug + '" links to the note "' + match[1] + '", but there is no content/notes/' + match[1] + '.md.');
+        } else if (found.draft) {
+          errors.push('✗ Entry "' + project.slug + '" links to the note "' + match[1] + '", but that note is still a draft. Publish the note or remove the link.');
+        }
+      });
+    });
+  });
 }
 
 function loadProjects() {
@@ -376,8 +405,11 @@ function loadProjects() {
             if (typeof link.title !== 'string' || link.title.trim() === '') {
               errors.push('✗ ' + at + ' needs a "title" — the words people click.');
             }
-            if (typeof link.url !== 'string' || !/^https:\/\/[^\s]+$/.test(link.url)) {
-              errors.push('✗ ' + at + ' "url" must be a full web address starting with https://. You gave "' + String(link.url) + '".');
+            // A note on this site is linked by its own address: /notes/<name>/.
+            // checkNoteLinks() makes sure that note really exists.
+            const isNote = typeof link.url === 'string' && NOTE_LINK.test(link.url);
+            if (!isNote && (typeof link.url !== 'string' || !/^https:\/\/[^\s]+$/.test(link.url))) {
+              errors.push('✗ ' + at + ' "url" must be a full web address starting with https://, or a note on this site like /notes/my-note/. You gave "' + String(link.url) + '".');
             } else if (/replace/i.test(link.url)) {
               warnings.push('⚠ Entry "' + project.slug + '": ' + (link.title || 'a link') + ' still points at a placeholder (' + link.url + '). Paste the real link before publishing.');
             }
@@ -1175,7 +1207,7 @@ function feedXml(site, notes) {
     '<channel>\n' +
     '  <title>' + escapeXml(site.name) + ' — Notes</title>\n' +
     '  <link>' + escapeXml(site.domain) + '/notes/</link>\n' +
-    '  <description>' + escapeXml(site.tagline) + '</description>\n' +
+    '  <description>' + escapeXml('Scene breakdowns and notes by ' + site.name + '.') + '</description>\n' +
     '  <language>' + escapeXml(site.lang) + '</language>\n' +
     '  <atom:link href="' + escapeXml(site.domain) + '/feed.xml" rel="self" type="application/rss+xml"/>\n' +
     (items.length ? items.join('\n') + '\n' : '') +
@@ -1183,15 +1215,10 @@ function feedXml(site, notes) {
     '</rss>\n';
 }
 
-// Cloudflare Pages reads this file to decide what to serve when a URL matches
-// no real page. Without it, a mistyped address returns an empty 404 and the
-// visitor sees the browser's own grey error screen instead of our page.
+// Cloudflare reads this file to decide how to serve dist/, including what to
+// show when an address matches no real page.
 //
-// The "/*" rule only ever applies to addresses that match nothing else — real
-// pages, images and fonts are served before redirects are considered — so this
-// cannot swallow a page that exists. The trailing 404 keeps the correct
-// "not found" status, which matters so search engines drop dead links.
-// This must NOT be done with a _redirects file. A catch-all rule such as
+// That must NOT be done with a _redirects file. A catch-all rule such as
 // "/*  /404.html  404" is rejected outright: Cloudflare strips "/index" and
 // ".html" from the destination, which then matches "/*" again, and it refuses
 // the entire deployment as an infinite loop. A _redirects file containing that
@@ -1225,13 +1252,17 @@ function wranglerConfig() {
 // are therefore matched by their trailing slash ("/" and "/<anything>/"), which
 // no image, film or font address ever has. Everything else falls back to
 // Cloudflare's default of checking for a newer copy on each visit.
+//
+// Pages also carry three standard safety headers: do not guess file types, do
+// not leak full addresses to other sites, and do not let another site show
+// this one inside a frame.
 function headersFile() {
-  return '/\n' +
-    '  Cache-Control: public, max-age=3600\n' +
-    '\n' +
-    '/*/\n' +
-    '  Cache-Control: public, max-age=3600\n' +
-    '\n' +
+  const page = '  Cache-Control: public, max-age=3600\n' +
+    '  X-Content-Type-Options: nosniff\n' +
+    '  Referrer-Policy: strict-origin-when-cross-origin\n' +
+    '  X-Frame-Options: SAMEORIGIN\n' +
+    '\n';
+  return '/\n' + page + '/*/\n' + page +
     // Fingerprinted files: their address changes whenever they do, so they
     // are safe to keep for a year.
     ['/site.css', '/video.js', '/wordmark.webp', '/wordmark-static.webp', '/og.jpg'].map(function (file) {
@@ -1262,6 +1293,19 @@ function publishImage(record, written) {
     out.url = mediaAddress(out.file, fs.readFileSync(to));
     written.push({ file: toUrlPath(path.join('m', out.file)), bytes: fs.statSync(to).size });
   });
+}
+
+// The picture an app shows when a page's link is shared: a 1200x630 JPG made
+// from the original artwork. The WebP copies used on the page will not do,
+// because LinkedIn shows no picture at all for a WebP.
+async function publishShareImage(relative) {
+  const data = await sharp(path.join(MEDIA, relative))
+    .resize(1200, 630, { fit: 'cover' })
+    .jpeg({ quality: 84 })
+    .toBuffer();
+  const file = relative.replace(/\.[^.]+$/, '') + '-share.jpg';
+  writeFile(path.join('m', file), data);
+  return mediaAddress(file, data);
 }
 
 // "/m/" + the file's path with each part encoded, + its fingerprint.
@@ -1302,6 +1346,7 @@ async function build() {
   const site = loadSite();
   const allProjects = loadProjects();
   const allNotes = loadNotes();
+  checkNoteLinks(allProjects, allNotes);
   const pages = loadPages();
 
   // If anything is wrong, print every problem at once and stop. Nothing has
@@ -1368,24 +1413,24 @@ async function build() {
         'Yours is a ' + String(m.format).toUpperCase() + ' of ' + m.width + ' x ' + m.height + '.');
     }
   } else {
-  const signature = fs.readFileSync(path.join(SRC, 'wordmark-static.webp'));
-  const raw = await sharp(signature).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-  const counts = {};
-  const tally = function (x, y) {
-    const i = (y * raw.info.width + x) * 3;
-    const key = raw.data[i] + ',' + raw.data[i + 1] + ',' + raw.data[i + 2];
-    counts[key] = (counts[key] || 0) + 1;
-  };
-  for (let x = 0; x < raw.info.width; x++) { tally(x, 0); tally(x, raw.info.height - 1); }
-  for (let y = 0; y < raw.info.height; y++) { tally(0, y); tally(raw.info.width - 1, y); }
-  const ground = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a] || (a < b ? -1 : 1); })[0]
-    .split(',').map(Number);
-  og = await sharp({
-    create: { width: 1200, height: 630, channels: 3, background: { r: ground[0], g: ground[1], b: ground[2] } },
-  })
-    .composite([{ input: signature, gravity: 'center' }])
-    .jpeg({ quality: 88, chromaSubsampling: '4:4:4' })
-    .toBuffer();
+    const signature = fs.readFileSync(path.join(SRC, 'wordmark-static.webp'));
+    const raw = await sharp(signature).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    const counts = {};
+    const tally = function (x, y) {
+      const i = (y * raw.info.width + x) * 3;
+      const key = raw.data[i] + ',' + raw.data[i + 1] + ',' + raw.data[i + 2];
+      counts[key] = (counts[key] || 0) + 1;
+    };
+    for (let x = 0; x < raw.info.width; x++) { tally(x, 0); tally(x, raw.info.height - 1); }
+    for (let y = 0; y < raw.info.height; y++) { tally(0, y); tally(raw.info.width - 1, y); }
+    const ground = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a] || (a < b ? -1 : 1); })[0]
+      .split(',').map(Number);
+    og = await sharp({
+      create: { width: 1200, height: 630, channels: 3, background: { r: ground[0], g: ground[1], b: ground[2] } },
+    })
+      .composite([{ input: signature, gravity: 'center' }])
+      .jpeg({ quality: 88, chromaSubsampling: '4:4:4' })
+      .toBuffer();
   }
   writeFile('og.jpg', og);
   assets['og.jpg'] = '/og.jpg?v=' + fingerprint(og);
@@ -1565,7 +1610,7 @@ async function build() {
   writePage(workIndex(site, projects));
 
   // -- one page per project --
-  projects.forEach(function (item, index) {
+  for (const [index, item] of projects.entries()) {
     // Previous and next wrap around, so the last project's "next" is the
     // first one. Draft projects were already removed, so they never appear
     // in this chain. SPEC.md §9.3 step 10.
@@ -1577,12 +1622,7 @@ async function build() {
 
     // The social-sharing image: the poster, so a link pasted into WhatsApp or
     // Slack unfurls with the actual work. SPEC.md §14.1.
-    let ogImage = null;
-    if (posterRecord) {
-      const pick = posterRecord.outputs.filter(function (o) { return o.width <= 1200; }).pop()
-        || posterRecord.outputs[0];
-      ogImage = pick.url || '/m/' + pick.file;
-    }
+    const ogImage = posterRecord ? await publishShareImage(posterKey) : null;
 
     // The media list, with each item's files looked up: pictures get their
     // resized versions, films get their address and type.
@@ -1609,28 +1649,42 @@ async function build() {
       next: projects.length > 1 ? following : null,
       ogImage: ogImage,
     }));
-  });
+  }
 
   // -- notes index and one page per note --
   writePage(notesIndex(site, notes));
 
-  notes.forEach(function (item, index) {
+  for (const [index, item] of notes.entries()) {
     const html = rewriteNoteImages(item.html, images, videos);
 
     // The note's first picture, or its first film's cover, is what a shared
     // link shows. If the note opens on a film, that cover is also loaded early.
     const first = noteMedia(item.html)[0];
-    const picture = first ? images[VIDEO_FILE.test(first) ? filmCover(first) : first] : null;
+    const pictureKey = first ? (VIDEO_FILE.test(first) ? filmCover(first) : first) : null;
+    const picture = pictureKey ? images[pictureKey] : null;
+    const ogImage = picture ? await publishShareImage(pictureKey) : null;
+
+    // A note built around a video says so to search engines, so it can turn up
+    // in video results. SPEC.md §14.2.
+    const film = first && VIDEO_FILE.test(first) ? videos[first] : null;
+    const videoData = film ? jsonLd({
+      '@type': 'VideoObject',
+      name: item.title,
+      description: item.summary || item.title,
+      uploadDate: item.date,
+      contentUrl: site.domain + film.url,
+      thumbnailUrl: site.domain + ogImage,
+    }) : '';
 
     writePage(notePage(site, {
       note: item,
       html: html,
-      ogImage: picture ? posterUrl(picture) : null,
-      head: picture && /^\s*<figure class="v /.test(html) ? posterPreload(picture) : '',
+      ogImage: ogImage,
+      head: (picture && /^\s*<figure class="v /.test(html) ? posterPreload(picture) : '') + videoData,
       prev: notes[index - 1] || null,      // the newer note
       next: notes[index + 1] || null,      // the older note
     }));
-  });
+  }
 
   // -- about, contact, and anything else in content/pages/ --
   Object.keys(pages).sort().forEach(function (name) {

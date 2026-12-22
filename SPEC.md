@@ -318,6 +318,8 @@ A links block, written out:
 }
 ```
 
+A link can also point to a note on this site, written as `"/notes/<name>/"`. It is labelled `NOTE →` and opens in the same tab. The build stops if that note is missing or still a draft.
+
 Without a `heading`, the block is named after where its links go — "On Instagram", "On YouTube". With more than one link, rows are numbered. A link whose address still contains `REPLACE` is flagged on every build until the real one is pasted in.
 
 **Vertical films.** A film served from here is given its own exact shape, read from the file itself — so a 9:16 reel gets a 9:16 box, not a 16:9 one with black bars. Vertical films are centred and sized to fit on screen (never wider than 24rem). Phone footage stored sideways with a rotation flag is read the right way up. A film's own `poster` keeps its shape too; only YouTube posters and the project `poster` are held to 16:9.
@@ -504,7 +506,7 @@ Deliberately short. Should be fully readable without scrolling on a laptop.
 3. Tagline — one sentence, serif, italic. Maximum one.
 4. Hairline rule.
 5. **Selected work** — `featured` projects only, as manifest rows (§9.2). Aim for 5–8.
-6. A single text link: `All work →`
+6. A single text link, `All work →`, only when the Work page lists something the homepage does not
 7. If notes exist: the three most recent, title + date only.
 
 No hero image. No showreel autoplay. No "scroll for more" affordance. The restraint is the pitch.
@@ -541,7 +543,7 @@ Exact order. Do not rearrange.
 3. **Video** — the facade player (§11) at media width. If `youtube` is `null`, show the poster image instead, with no play button.
 4. **Summary** — serif, constrained to text width.
 5. **Stills** — full media width, stacked vertically, one spacing unit apart. No captions, no lightbox, no grid.
-6. **Technical note** — if present. Preceded by a small mono label: `NOTES`.
+6. **Technical note** — if present. Preceded by a small mono label: `PROCESS` (not `NOTES`, which is the name of another section of the site).
 7. **Credits** — if present. Mono list.
 8. **External link** — if present. Plain text link.
 9. **Hairline rule.**
@@ -827,11 +829,12 @@ That last row is the one that matters most and the one nearly every portfolio fa
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{page title} — {{NAME}}</title>
 <meta name="description" content="{summary, ≤160 chars}">
-<link rel="canonical" href="{{DOMAIN}}{path}">
+<link rel="canonical" href="{{DOMAIN}}{path}">   <!-- the 404 page has robots noindex instead -->
+<meta property="og:site_name"   content="{{NAME}}">
 <meta property="og:type"        content="website|article">
-<meta property="og:title"       content="{title}">
+<meta property="og:title"       content="{page title} — {{NAME}}">
 <meta property="og:description" content="{summary}">
-<meta property="og:image"       content="{{DOMAIN}}/m/<slug>/poster-1200.webp">
+<meta property="og:image"       content="{{DOMAIN}}/m/<slug>/poster-share.jpg">   <!-- always a 1200x630 JPG; type, width, height and alt are sent too -->
 <meta property="og:url"         content="{{DOMAIN}}{path}">
 <meta name="twitter:card"       content="summary_large_image">
 <meta name="theme-color"        content="#EDEBE4">
@@ -843,7 +846,7 @@ Every project page gets its poster as the OG image — so a link pasted into Wha
 
 ### 14.2 Structured data
 
-On project pages only, a `VideoObject` JSON-LD block: `name`, `description`, `thumbnailUrl`, `uploadDate`, `duration` (ISO 8601, e.g. `PT4M12S`), `embedUrl`. This is how search engines surface video results. Generated automatically from fields already present.
+The homepage carries a `Person` block, and a note that opens on a video carries a `VideoObject`. On project pages, a `VideoObject` JSON-LD block: `name`, `description`, `thumbnailUrl`, `uploadDate`, `duration` (ISO 8601, e.g. `PT4M12S`), `embedUrl`. This is how search engines surface video results. Generated automatically from fields already present.
 
 ### 14.3 Generated files
 

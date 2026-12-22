@@ -31,7 +31,7 @@ function notesIndex(site, notes) {
   return {
     path: '/notes/',
     title: 'Notes',
-    description: 'Writing by ' + site.name + '.',
+    description: 'Scene breakdowns and notes by ' + site.name + '.',
     ogType: 'website',
     body: body,
   };

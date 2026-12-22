@@ -4,7 +4,7 @@
 
 'use strict';
 
-const { escapeHtml, plainText, image, film, posterPreload, displayYear } = require('./layout.js');
+const { escapeHtml, plainText, image, film, posterPreload, displayYear, jsonLd } = require('./layout.js');
 
 // The mono definition list under the title: YEAR / LANGUAGE / CLIENT /
 // ROLE. Labels are uppercase mono in muted grey; values are in ink.
@@ -53,7 +53,7 @@ function youtubeFacade(project, item, isLead) {
     '<figure class="v" data-yt="' + id + '" data-title="' + escapeHtml(project.title) + '">',
     image(item.poster, { alt: '', eager: isLead }),
     '<button type="button" class="v-play" aria-label="Play video: ' + escapeHtml(project.title) + '">',
-    '<span aria-hidden="true">▶</span>',
+    '<span aria-hidden="true">▶\uFE0E</span>',
     '</button>',
     '<noscript>',
     '<a href="https://www.youtube.com/watch?v=' + id + '">Watch on YouTube</a>',
@@ -64,6 +64,7 @@ function youtubeFacade(project, item, isLead) {
 
 // Where a link goes, in one word, from its address.
 function platform(url) {
+  if (url.startsWith('/notes/')) return 'Note';
   let host = '';
   try { host = new URL(url).hostname.replace(/^www\./, ''); } catch (err) { return 'Link'; }
   if (/(^|\.)instagram\.com$/.test(host)) return 'Instagram';
@@ -82,7 +83,8 @@ function platform(url) {
  * the pictures around it.
  *
  * Links open in a new tab, so the portfolio is still there when the visitor
- * comes back from Instagram or YouTube. Screen readers are told so.
+ * comes back from Instagram or YouTube. Screen readers are told so. A link to
+ * one of this site's own notes opens in the same tab, like any other page.
  */
 function linksBlock(item, number) {
   const links = item.links;
@@ -95,18 +97,21 @@ function linksBlock(item, number) {
   const id = 'links-' + number;
   const numbered = links.length > 1;
 
+  // \uFE0E after the arrow asks phones for the plain character; without it some
+  // draw a blue emoji button instead.
   const rows = links.map(function (link, i) {
+    const here = link.url.startsWith('/');
     return [
       '<li>',
-      '<a class="links-row" href="' + escapeHtml(link.url) + '" target="_blank" rel="noopener">',
+      '<a class="links-row" href="' + escapeHtml(link.url) + '"' + (here ? '' : ' target="_blank" rel="noopener"') + '>',
       numbered ? '<span class="links-num" aria-hidden="true">' + String(i + 1).padStart(2, '0') + '</span>' : '',
       '<span class="links-head">',
       '<span class="links-title">' + escapeHtml(link.title) + '</span>',
       link.note ? '<span class="links-note">' + escapeHtml(link.note) + '</span>' : '',
       '</span>',
       '<span class="links-where">' + escapeHtml(places[i]) +
-        ' <span class="links-arrow" aria-hidden="true">↗</span>' +
-        '<span class="vis-hidden"> (opens in a new tab)</span></span>',
+        ' <span class="links-arrow" aria-hidden="true">' + (here ? '→' : '↗\uFE0E') + '</span>' +
+        (here ? '' : '<span class="vis-hidden"> (opens in a new tab)</span>') + '</span>',
       '</a>',
       '</li>',
     ].join('');
@@ -204,7 +209,6 @@ function structuredData(site, entry) {
   if (!film) return '';
 
   const data = {
-    '@context': 'https://schema.org',
     '@type': 'VideoObject',
     name: p.title,
     description: plainText(entry.summaryHtml),
@@ -228,9 +232,7 @@ function structuredData(site, entry) {
   // the page is often a short extract of it — telling search engines a
   // one-minute clip runs forty minutes would be worse than saying nothing.
 
-  // Escaping "<" stops a title containing "</script>" from breaking the page.
-  const json = JSON.stringify(data).replace(/</g, '\\u003c');
-  return '<script type="application/ld+json">' + json + '</script>';
+  return jsonLd(data);
 }
 
 /**
@@ -263,7 +265,7 @@ function project(site, entry) {
 
     // 6. technical note
     entry.technicalHtml
-      ? '<h2 class="label">Notes</h2><div class="prose">' + entry.technicalHtml + '</div>'
+      ? '<h2 class="label">Process</h2><div class="prose">' + entry.technicalHtml + '</div>'
       : '',
 
     // 7. credits

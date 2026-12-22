@@ -10,8 +10,8 @@
     "role": "Director, Animation, Edit",
     "poster": "poster.jpg",
     "featured": true,
-    "summary": "THE SCRIPT IS FRENCH. About the History of Islam & how Genghis Khan's children conquered one-fifth of the world. There's no footage of any of it, obviously, so every frame gets built. Which means every frame has to hold up when someone looks at it closely.",
-    "technical": "The hardest part is researching the history. Even though the script is there, I still have to find out every bit of detail behind each scene. After fully grasping the story, I draft the entire episode in one sitting. Every cut, every scene, every map animation, the entire flow of the episode is decided beforehand. The next few days are just a grind of executing every scene and preparing every asset. The Art Director works on generating the scenes from scratch as planned in the narrative master map (the draft of the episode), while I build the timeline in parallel. With the score, bilingual subtitles from JSON, and the composition set up, we just wait. Then the assets come in, and each scene gets separated into layers across depth and rebuilt in 3D. That's where a still becomes a shot; camera movement, atmosphere, and effects are stacked in. Editing isn't the hard part; making the story is.",
+    "summary": "A French documentary series about the history of Islam and the Mongol conquests. No footage of any of it exists, so every scene is built from scratch.",
+    "technical": "The hardest part is the research. Even with the script done, I still have to find out the details behind each scene. Once I know the story, I draft the whole episode in one sitting: every cut, every scene and every map animation.\n\nAfter that, the art director makes the scenes from that draft while I build the timeline, the score and the bilingual subtitles.\n\nWhen the artwork comes in, I separate each scene into layers, rebuild it in 3D, and add the camera movement, atmosphere and effects.",
     "media": [
       {
         "video": "Yacine Athar Series.mp4"
@@ -20,24 +20,35 @@
         "links": [
           {
             "title": "Watch the three-minute version",
-            "url": "https://youtu.be/i-Wd_BhoiPs",
-            "note": "Latest edit"
+            "url": "https://youtu.be/i-Wd_BhoiPs"
           }
         ],
-        "heading": "A longer look",
-        "text": "The video above is one minute. This one is three times longer, with more scenes from the series."
+        "heading": "More from the series"
       },
       {
         "image": "stills/01.jpg",
-        "alt": "Four arab standing against sunset"
+        "alt": "Four Arab men in robes and turbans standing against a sunset, swords in hand"
       },
       {
         "image": "stills/02.jpg",
-        "alt": "Bloodline of Prophet (SAW)"
+        "alt": "The bloodline of the Prophet (SAW): men in black robes and turbans, lit from behind"
       },
       {
         "image": "stills/03.jpg",
-        "alt": "Genghis Khan riding his horse"
+        "alt": "Fall of Bagdad: a turbaned man, an old scholar and a Mongol commander in front of a ruler on his throne, with a battle reflected in the dark water below"
+      },
+      {
+        "links": [
+          {
+            "title": "The Day Baghdad Fell",
+            "url": "/notes/scene-breakdown-the-day-baghdad-fell/"
+          },
+          {
+            "title": "The Map",
+            "url": "/notes/scene-breakdown-the-map/"
+          }
+        ],
+        "heading": "Scene breakdowns"
       }
     ],
     "credits": [
@@ -61,7 +72,7 @@
     "role": "Concept, Edit, Motion",
     "poster": "thumbnails.jpg",
     "featured": true,
-    "summary": "Older personal projects, made for fun rather than for a client. I keep them here because they still show how I edit creative and conceptual ideas.",
+    "summary": "Personal projects, made for fun rather than for a client. They show how I edit creative and conceptual ideas.",
     "media": [
       {
         "video": "hero.mp4",
@@ -69,7 +80,7 @@
       },
       {
         "image": "thumbnails.jpg",
-        "alt": "The six edits, each on its opening frame"
+        "alt": "Opening frames from four of the edits: a laughing man, a street in black and white, a CD, and the Noya Daman title"
       },
       {
         "links": [

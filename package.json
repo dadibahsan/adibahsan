@@ -11,6 +11,7 @@
     "build": "node build.js",
     "preview": "node build.js && node serve.js",
     "deploy": "npm run build && git add -A && git commit -m \"Update site\" && git push",
+    "check": "node check.js",
     "build:maintenance": "node maintenance.js",
     "preview:maintenance": "node maintenance.js && node serve.js"
   },
