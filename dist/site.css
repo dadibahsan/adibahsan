@@ -410,6 +410,17 @@ figure { margin: 0; }
   color: var(--ink);
 }
 
+.media-note {
+  margin: var(--s3) 0 0;
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: var(--ink-muted);
+}
+
+.media-note a { color: var(--ink-muted); }
+
 .media { margin-top: var(--s6); }
 
 .media > * { display: block; margin-bottom: var(--s5); }

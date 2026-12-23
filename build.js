@@ -311,6 +311,11 @@ function loadProjects() {
       }
     });
 
+    // -- the optional small line under the main video. SPEC.md §7.2 --
+    if (project.mediaNote !== undefined && typeof project.mediaNote !== 'string') {
+      errors.push('✗ ' + entry + ' "mediaNote" must be one line of text in quotes, e.g. "mediaNote": "Client work."');
+    }
+
     // -- what is on the page: the media list. SPEC.md §7.2 --
     //
     // A project's pictures and films are described in one ordered list called
@@ -1640,6 +1645,7 @@ async function build() {
     writePage(projectPage(site, {
       project: item,
       media: media,
+      mediaNoteHtml: item.mediaNote ? marked.parseInline(item.mediaNote) : '',
       summaryHtml: marked.parse(item.summary),
       technicalHtml: item.technical ? marked.parse(item.technical) : '',
       // A project on its own would otherwise link to itself both ways.

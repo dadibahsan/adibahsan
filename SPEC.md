@@ -272,6 +272,7 @@ An array of project objects, in the order they should appear. **Order in the fil
 | `language` | string | ✅ | e.g. `"English"`, `"Silent"`. |
 | `role` | string | ✅ | Comma-separated: `"Director, Animation, Edit"`. |
 | `media` | array | ➖ | **What is on the page**: films and pictures, in order, each tagged by what it is. See below. Use this for new projects. |
+| `mediaNote` | string | ➖ | One small grey line directly under the main video or picture, above the summary, e.g. who owns the rights. Markdown links allowed. Never used in search descriptions. Leave it out to show nothing. |
 | `youtube` | string \| null | ➖ | *Older way.* The 11-character video ID **only** — not a URL. `null` if there's no video. Not needed when `media` or `video` is used. |
 | `video` | string | ➖ | *Older way.* Self-host the film instead of using YouTube. |
 | `poster` | string | ✅ | Filename inside `media/<slug>/`. Usually `"poster.jpg"`. The image used for link previews, and the default poster for any film that doesn't name its own. Must be 16:9. |
@@ -540,7 +541,7 @@ Exact order. Do not rearrange.
 
 1. **Category, then `<h1>`** — the category as a small mono label above the title, if the project has one.
 2. **Metadata block** — mono definition list: `YEAR / LANGUAGE / CLIENT / ROLE`. Labels uppercase mono at 12 px in muted grey; values in ink.
-3. **Video** — the facade player (§11) at media width. If `youtube` is `null`, show the poster image instead, with no play button.
+3. **Video** — the facade player (§11) at media width. If `youtube` is `null`, show the poster image instead, with no play button. If `mediaNote` is filled in, it follows directly underneath as one small mono line in muted grey.
 4. **Summary** — serif, constrained to text width.
 5. **Stills** — full media width, stacked vertically, one spacing unit apart. No captions, no lightbox, no grid.
 6. **Technical note** — if present. Preceded by a small mono label: `PROCESS` (not `NOTES`, which is the name of another section of the site).

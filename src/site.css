@@ -593,6 +593,19 @@ figure { margin: 0; }
   color: var(--ink);
 }
 
+/* The optional small line under the main video ("mediaNote" in
+   projects.json), set like the role line on the homepage. */
+.media-note {
+  margin: var(--s3) 0 0;
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: var(--ink-muted);
+}
+
+.media-note a { color: var(--ink-muted); }
+
 /* Stills: full media width, stacked, one spacing unit apart. */
 /* The media stack: everything after the lead, in the order written in
    projects.json. Pictures sit as bare images at their natural shape; films

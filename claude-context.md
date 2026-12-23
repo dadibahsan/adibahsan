@@ -51,6 +51,9 @@ One line per decision: what we decided, and why. Newest at the bottom. Updated a
 - "The Map" note is dated 2026-11-03, the day it was made, and says "dangerously simple composition": the owner's wording and timing.
 
 - The Athar page links to both scene breakdowns under "Scene breakdowns", after the stills: visitors see the finished work first, then how it was made. The notes already link back.
+- The Athar main video was replaced 2026-12-23 with the owner's new 33-second cut (23,594,894 bytes), not compressed or converted: the owner confirmed this file and asked for it untouched. The old 60-second one is in D:\Personal Brand\claude temp\old site video.
+- A project can have one small line under its main video ("mediaNote" in projects.json), kept out of the summary: the summary is also the search description.
+- The Athar video says "Client work. All rights reserved to Athar.fr.", in the small grey style the site already uses: same wording and link as the breakdown notes, clear about ownership without drawing attention.
 - The build stops if a project links to a missing or draft note: a dead link would send visitors to the 404 page.
 
 ## Pages and copy

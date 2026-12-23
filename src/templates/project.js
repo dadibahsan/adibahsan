@@ -238,7 +238,7 @@ function structuredData(site, entry) {
 /**
  * @param {object} site   Parsed content/site.json
  * @param {object} entry  Prepared by build.js:
- *                        { project, media, summaryHtml, technicalHtml,
+ *                        { project, media, mediaNoteHtml, summaryHtml, technicalHtml,
  *                          prev, next, ogImage }
  */
 function project(site, entry) {
@@ -256,6 +256,9 @@ function project(site, entry) {
 
     // 3. the lead — a film, or the first picture
     lead(entry),
+
+    // a small line directly under it, only when "mediaNote" is filled in
+    entry.mediaNoteHtml ? '<p class="media-note">' + entry.mediaNoteHtml + '</p>' : '',
 
     // 4. summary
     '<div class="prose">' + entry.summaryHtml + '</div>',
