@@ -267,6 +267,7 @@ An array of project objects, in the order they should appear. **Order in the fil
 | `title` | string | ✅ | Display title. Any characters, including accents. |
 | `category` | string | ➖ | What kind of work this is, e.g. `"Documentary · Animation & Compositing"`. Shown under the title on the home and work pages, and above the title on the project page. Under 45 characters reads best. |
 | `client` | string | ✅ | Client name, or `"Personal"`. |
+| `clientLabel` | string | — | The word shown instead of "Client" on the project page, for work that was not a client job. |
 | `year` | number \| string | ✅ | Four digits (`2026`), or a span for work made over time (`"2025-2026"`). A span is shown with an en dash: 2025–2026. |
 | `runtime` | string | ➖ | `M:SS` or `MM:SS` — the length of the whole work. **Never shown on the site.** Kept only so the build can warn if a film on the page runs longer than the work it comes from. Safe to leave out. |
 | `language` | string | ✅ | e.g. `"English"`, `"Silent"`. |
@@ -282,6 +283,7 @@ An array of project objects, in the order they should appear. **Order in the fil
 | `featured` | boolean | ➖ | `true` puts it on the homepage. |
 | `credits` | array | ➖ | `[{ "role": "Sound", "name": "Someone" }]` |
 | `link` | object | ➖ | `{ "label": "Watch on ...", "url": "https://..." }` |
+| `colour` | boolean | ➖ | `true` = this project's pictures are always in full colour, instead of grey until hovered. For brand work, where the colours are the work. |
 | `draft` | boolean | ➖ | `true` = excluded from the build entirely. Use for work in progress. |
 
 #### `media` — what is on the page
@@ -305,6 +307,10 @@ One ordered list of everything shown on the project page. Each item is tagged by
 | `video` | a filename in `media/<slug>/` | A film served from this site, in the browser's own player. `.mp4` (use this), `.webm`, `.mov`. Nothing downloads until play is pressed. Optional `poster` as above. **Cloudflare refuses any single file over 25 MiB** — the build warns above 24 MB. |
 | `image` | a filename in `media/<slug>/` | A picture at its natural shape. Sub-folders are fine: `"stills/01.jpg"`. Give it `alt` — one sentence saying what is in the frame. It is read aloud to blind visitors and read by image search. |
 | `links` | a list of `{ "title", "url" }` | A block of links out — Instagram reels, a longer cut on YouTube. Each link is a large full-width row, named by where it goes (`INSTAGRAM ↗`), opening in a new tab so the portfolio stays open. Optional `"heading"` and `"text"` above the rows, optional `"note"` under each title. Can't be the first item. |
+| `row` | two or three `{ "image", "alt" }` or `{ "video", "poster" }` | Side by side at one shared height. They wrap on a phone. Can't be the first item. |
+| `mosaic` | 2 to 12 of `{ "image", "alt", "w", "h" }` | A collage on 12 columns. `w` is how many columns wide, `h` how tall in the same units; each picture is cropped to fit. On a phone, tiles 4 wide or less sit two to a line. Optional `"note"`: a short line underneath. |
+| `facts` | up to three `{ "number", "label" }` | Large numbers with a label under each. |
+| `section` | a heading | Starts a new part of a project that covers several kinds of work. Optional `"text"`: one or two plain sentences. `"dark": true` puts that whole part on a dark band. Can't be the first item. |
 
 A links block, written out:
 
@@ -543,7 +549,7 @@ Exact order. Do not rearrange.
 2. **Metadata block** — mono definition list: `YEAR / LANGUAGE / CLIENT / ROLE`. Labels uppercase mono at 12 px in muted grey; values in ink.
 3. **Video** — the facade player (§11) at media width. If `youtube` is `null`, show the poster image instead, with no play button. If `mediaNote` is filled in, it follows directly underneath as one small mono line in muted grey.
 4. **Summary** — serif, constrained to text width.
-5. **Stills** — full media width, stacked vertically, one spacing unit apart. No captions, no lightbox, no grid.
+5. **Stills** — full media width, stacked vertically, one spacing unit apart. No captions, no lightbox. A project covering several kinds of work can split this into parts with `section` headings, and use `row`, `mosaic` and `facts`.
 6. **Technical note** — if present. Preceded by a small mono label: `PROCESS` (not `NOTES`, which is the name of another section of the site).
 7. **Credits** — if present. Mono list.
 8. **External link** — if present. Plain text link.

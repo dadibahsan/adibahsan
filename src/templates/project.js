@@ -12,7 +12,7 @@ function metadata(project) {
   const rows = [
     ['Year', displayYear(project.year)],
     ['Language', project.language],
-    ['Client', project.client],
+    [project.clientLabel || 'Client', project.client],
     ['Role', project.role],
   ];
 
@@ -38,6 +38,12 @@ function metadata(project) {
  *   image   — a picture, at its natural shape.
  *   links   — a block of links out: Instagram reels, a longer cut on
  *             YouTube. Never the lead.
+ *   row     — two or three pictures or films side by side, all the same
+ *             height. Never the lead.
+ *   mosaic  — a collage of cropped pictures on a 12-column grid.
+ *   facts   — up to three large numbers with a label under each.
+ *   section — a heading and a sentence or two, starting a new part of a
+ *             project that covers several kinds of work. It can be dark.
  *
  * The first item is the lead: it sits above the summary and is loaded at
  * once. Everything after it follows the summary and loads as the visitor
@@ -126,14 +132,56 @@ function linksBlock(item, number) {
   ].join('');
 }
 
+// Side by side at one shared height: each item is as wide as its own shape
+// needs (--r is width divided by height). On a phone they wrap.
+function sideBySide(project, item) {
+  const shapes = item.items.map(function (p) {
+    const size = p.type === 'video' ? (p.file.size || { width: 16, height: 9 }) : p.record;
+    return size.width / size.height;
+  });
+  const total = shapes.reduce(function (a, b) { return a + b; }, 0);
+  return '<div class="side">' + item.items.map(function (p, i) {
+    const share = Math.ceil(896 * shapes[i] / total);
+    return '<div style="--r: ' + shapes[i].toFixed(4) + '">' + (p.type === 'video'
+      ? film(p, { label: project.title })
+      : image(p.record, { alt: p.alt, sizes: '(max-width: 700px) 100vw, ' + share + 'px' })) + '</div>';
+  }).join('') + '</div>';
+}
+
+// A collage. Each tile covers w columns of 12 and h rows of the same size. On
+// a phone a small tile takes half the screen and any other takes all of it.
+function mosaic(item) {
+  return '<div class="mosaic"><div>' + item.items.map(function (p) {
+    const small = p.w <= 4;
+    return image(p.record, { alt: p.alt, sizes: '(max-width: 700px) ' + (small ? '50vw' : '100vw') + ', ' + Math.ceil(896 * p.w / 12) + 'px' })
+      .replace('<img ', '<img class="' + (small ? 'half' : 'full') + '" style="--w: ' + p.w + '; --h: ' + p.h + '" ');
+  }).join('') + '</div></div>' +
+    (item.note ? '<p class="mosaic-note">' + escapeHtml(item.note) + '</p>' : '');
+}
+
+function factLine(item) {
+  return '<ul class="facts">' + item.facts.map(function (f) {
+    return '<li><b>' + escapeHtml(f.number) + '</b> ' + escapeHtml(f.label) + '</li>';
+  }).join('') + '</ul>';
+}
+
+function sectionHead(item) {
+  return '<div class="part"><h2>' + escapeHtml(item.heading) + '</h2>' +
+    (item.text ? '<p>' + escapeHtml(item.text) + '</p>' : '') + '</div>';
+}
+
 // One item, whichever kind it is.
 function renderMedia(project, item, isLead, number) {
   if (item.type === 'youtube') return youtubeFacade(project, item, isLead);
   if (item.type === 'video') return film(item, { label: project.title });
   if (item.type === 'links') return linksBlock(item, number);
+  if (item.type === 'row') return sideBySide(project, item);
+  if (item.type === 'mosaic') return mosaic(item);
+  if (item.type === 'facts') return factLine(item);
+  if (item.type === 'section') return sectionHead(item);
   if (item.type === 'image') {
     return isLead
-      ? '<figure class="lead">' + image(item.record, { alt: item.alt, eager: true }) + '</figure>'
+      ? '<figure class="lead' + (project.colour ? ' in-colour' : '') + '">' + image(item.record, { alt: item.alt, eager: true }) + '</figure>'
       : image(item.record, { alt: item.alt });
   }
   return '';
@@ -155,13 +203,21 @@ function lead(entry) {
 }
 
 // Everything after the first, below the summary: full media width, stacked
-// vertically. No captions, no lightbox, no grid. SPEC.md §9.3 step 5.
+// vertically. No captions, no lightbox. SPEC.md §9.3 step 5.
+//
+// Each "section" heading starts a chapter that holds everything up to the next.
 function mediaStack(entry) {
-  const rest = entry.media.slice(1).map(function (item, i) {
-    return renderMedia(entry.project, item, false, i + 1);
-  }).filter(function (html) { return html !== ''; });
-  if (!rest.length) return '';
-  return '<div class="media">' + rest.join('') + '</div>';
+  let html = '';
+  let open = false;
+  entry.media.slice(1).forEach(function (item, i) {
+    if (item.type === 'section') {
+      html += (open ? '</section>' : '') + '<section class="chapter' + (item.dark ? ' dark' : '') + '">';
+      open = true;
+    }
+    html += renderMedia(entry.project, item, false, i + 1);
+  });
+  if (!html) return '';
+  return '<div class="media' + (entry.project.colour ? ' in-colour' : '') + '">' + html + (open ? '</section>' : '') + '</div>';
 }
 
 function credits(project) {

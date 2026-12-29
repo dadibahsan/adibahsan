@@ -231,6 +231,10 @@ const MEDIA_EXAMPLES = {
   video: '{ "video": "film.mp4" }',
   image: '{ "image": "stills/01.jpg", "alt": "What is in the frame" }',
   links: '{ "links": [ { "title": "Watch the full cut", "url": "https://…" } ] }',
+  row: '{ "row": [ { "image": "a.jpg", "alt": "…" }, { "image": "b.jpg", "alt": "…" } ] }',
+  section: '{ "section": "The campaign", "text": "One or two plain sentences." }',
+  mosaic: '{ "mosaic": [ { "image": "a.jpg", "alt": "…", "w": 6, "h": 6 }, { "image": "b.jpg", "alt": "…", "w": 6, "h": 6 } ] }',
+  facts: '{ "facts": [ { "number": "88", "label": "pages" } ] }',
 };
 
 // Check a YouTube ID, and if a whole URL was pasted by mistake, pull the ID
@@ -371,12 +375,12 @@ function loadProjects() {
       project.media.forEach(function (item, i) {
         const where = entry + ' media item ' + (i + 1);
         if (!item || typeof item !== 'object' || Array.isArray(item)) {
-          errors.push('✗ ' + where + ' must be written as ' + MEDIA_EXAMPLES.youtube + ', ' + MEDIA_EXAMPLES.video + ', ' + MEDIA_EXAMPLES.image + ' or ' + MEDIA_EXAMPLES.links + '.');
+          errors.push('✗ ' + where + ' must be written as ' + MEDIA_EXAMPLES.youtube + ', ' + MEDIA_EXAMPLES.video + ', ' + MEDIA_EXAMPLES.image + ', ' + MEDIA_EXAMPLES.links + ', ' + MEDIA_EXAMPLES.row + ', ' + MEDIA_EXAMPLES.mosaic + ', ' + MEDIA_EXAMPLES.facts + ' or ' + MEDIA_EXAMPLES.section + '.');
           return;
         }
-        const tags = ['youtube', 'video', 'image', 'links'].filter(function (t) { return item[t] !== undefined; });
+        const tags = ['youtube', 'video', 'image', 'links', 'row', 'mosaic', 'facts', 'section'].filter(function (t) { return item[t] !== undefined; });
         if (tags.length === 0) {
-          errors.push('✗ ' + where + ' needs one of "youtube", "video", "image" or "links". It has: ' + (Object.keys(item).join(', ') || 'nothing') + '.');
+          errors.push('✗ ' + where + ' needs one of "youtube", "video", "image", "links", "row", "mosaic", "facts" or "section". It has: ' + (Object.keys(item).join(', ') || 'nothing') + '.');
           return;
         }
         if (tags.length > 1) {
@@ -385,6 +389,57 @@ function loadProjects() {
         }
         const tag = tags[0];
         const value = item[tag];
+
+        // Pictures (or films) side by side, a collage, or a line of numbers.
+        if (tag === 'row' || tag === 'mosaic' || tag === 'facts') {
+          if (i === 0) {
+            errors.push('✗ ' + where + ' is a "' + tag + '", but the first item is the lead and has to be one film or one picture.');
+          }
+          const most = tag === 'mosaic' ? 12 : 3;
+          const least = tag === 'facts' ? 1 : 2;
+          if (!Array.isArray(value) || value.length < least || value.length > most) {
+            errors.push('✗ ' + where + ' "' + tag + '" must be a list of ' + least + ' to ' + most + ' things, e.g. ' + MEDIA_EXAMPLES[tag] + '.');
+            return;
+          }
+          if (item.note !== undefined && typeof item.note !== 'string') {
+            errors.push('✗ ' + where + ' "note" must be text, or be left out.');
+          }
+          value.forEach(function (part, j) {
+            const at = where + ', number ' + (j + 1);
+            if (!part || typeof part !== 'object') {
+              errors.push('✗ ' + at + ' is not written properly. The whole item should look like ' + MEDIA_EXAMPLES[tag] + '.');
+            } else if (tag === 'facts') {
+              if (typeof part.number !== 'string' || typeof part.label !== 'string') {
+                errors.push('✗ ' + at + ' needs a "number" and a "label", both in quotes, e.g. ' + MEDIA_EXAMPLES.facts + '.');
+              }
+            } else if (tag === 'row' && typeof part.video === 'string') {
+              if (!VIDEO_FILE.test(part.video)) errors.push('✗ ' + at + ' video "' + part.video + '" is not a supported format. Use .mp4 (best), .webm, or .mov.');
+            } else if (typeof part.image !== 'string' || !IMAGE_FILE.test(part.image)) {
+              errors.push('✗ ' + at + ' must be a picture, e.g. ' + MEDIA_EXAMPLES.image + ', using a .jpg, .png or .webp.');
+            }
+            if (tag === 'mosaic' && part && !(part.w >= 1 && part.w <= 12 && part.h >= 1 && part.h <= 12 && part.w % 1 === 0 && part.h % 1 === 0)) {
+              errors.push('✗ ' + at + ' needs "w" and "h", whole numbers from 1 to 12: how many of the 12 columns it is wide, and how tall in the same units.');
+            }
+          });
+          return;
+        }
+
+        // A heading that starts a new part of the project.
+        if (tag === 'section') {
+          if (i === 0) {
+            errors.push('✗ ' + where + ' is a "section", but the first item is the lead and has to be a film or a picture.');
+          }
+          if (typeof value !== 'string' || value.trim() === '') {
+            errors.push('✗ ' + where + ' "section" must be a heading, e.g. ' + MEDIA_EXAMPLES.section + '.');
+          }
+          if (item.text !== undefined && typeof item.text !== 'string') {
+            errors.push('✗ ' + where + ' "text" must be text, or be left out.');
+          }
+          if (item.dark !== undefined && typeof item.dark !== 'boolean') {
+            errors.push('✗ ' + where + ' "dark" must be true or false, without quotes.');
+          }
+          return;
+        }
 
         // A block of links out — to Instagram reels, a longer cut on YouTube.
         if (tag === 'links') {
@@ -477,6 +532,16 @@ function loadProjects() {
       errors.push('✗ ' + entry + ' "runtime" must look like "4:12" or "12:30", or be left out. You gave "' + project.runtime + '".');
     }
 
+    // -- clientLabel: the word shown instead of "Client" on the project page --
+    if (project.clientLabel !== undefined && (typeof project.clientLabel !== 'string' || !project.clientLabel.trim())) {
+      errors.push('✗ ' + entry + ' "clientLabel" must be a word in quotes, e.g. "clientLabel": "For", or be left out.');
+    }
+
+    // -- colour: show this project's pictures in full colour, not grey until hovered --
+    if (project.colour !== undefined && typeof project.colour !== 'boolean') {
+      errors.push('✗ ' + entry + ' "colour" must be true or false, without quotes.');
+    }
+
     // -- category: the short label under the title on the home and work pages --
     if (project.category !== undefined) {
       if (typeof project.category !== 'string' || project.category.trim() === '') {
@@ -498,7 +563,7 @@ function loadProjects() {
           errors.push('✗ ' + entry + ' poster "' + project.poster + '" not found in media/' + project.slug + '/. Files present: ' + listFolder(folder));
         }
 
-        normaliseMedia(project).forEach(function (m) {
+        allMedia(project).forEach(function (m) {
           if (m.type === 'invalid') return;              // its shape was reported above
 
           // Point at the item the way the owner wrote it, whichever form.
@@ -557,7 +622,7 @@ function loadProjects() {
     if (mediaItems.length === 0) {
       warnings.push('⚠ Entry "' + project.slug + '": no media at all, so the page will be text only.');
     }
-    mediaItems.forEach(function (m) {
+    allMedia(project).forEach(function (m) {
       if (m.type !== 'image' || m.legacy === 'poster') return;
       const name = m.shortFile || m.file;
       if (m.generatedAlt) {
@@ -783,7 +848,7 @@ function normaliseStills(project) {
  * poster) becomes the first item, and each still follows it.
  *
  * Every item comes back as { type, ... } where type is "youtube", "video",
- * "image", or "invalid" for a media item whose shape was wrong (already
+ * "image", "links", "row", "mosaic", "facts", "section", or "invalid" for a media item whose shape was wrong (already
  * reported as an error by then). File paths are relative to media/<slug>/.
  * A film without its own poster borrows the project's.
  */
@@ -808,6 +873,31 @@ function normaliseMedia(project) {
           alt: item.alt || (title + ' — image ' + (index + 1)),
           generatedAlt: !item.alt,
         });
+      }
+      const group = item.row || item.mosaic;
+      if (Array.isArray(group)) {
+        const items = group.filter(function (p) { return p && (typeof p.image === 'string' || typeof p.video === 'string'); });
+        if (!items.length) return Object.assign(base, { type: 'invalid' });
+        return Object.assign(base, {
+          type: item.row ? 'row' : 'mosaic',
+          note: typeof item.note === 'string' ? item.note : '',
+          items: items.map(function (p, j) {
+            const part = { index: index, legacy: null, w: p.w, h: p.h };
+            if (p.video) return Object.assign(part, { type: 'video', file: p.video, poster: p.poster || defaultPoster });
+            return Object.assign(part, {
+              type: 'image',
+              file: p.image,
+              alt: p.alt || (title + ' — image ' + (index + 1) + '.' + (j + 1)),
+              generatedAlt: !p.alt,
+            });
+          }),
+        });
+      }
+      if (Array.isArray(item.facts)) {
+        return Object.assign(base, { type: 'facts', facts: item.facts });
+      }
+      if (typeof item.section === 'string' && item.section) {
+        return Object.assign(base, { type: 'section', heading: item.section, text: typeof item.text === 'string' ? item.text : '', dark: item.dark === true });
       }
       if (Array.isArray(item.links) && item.links.length) {
         return Object.assign(base, {
@@ -841,6 +931,12 @@ function normaliseMedia(project) {
     });
   });
   return list;
+}
+
+// Every single picture and film in a project, including the ones inside a row
+// or a mosaic. Used wherever the files themselves matter, not the layout.
+function allMedia(project) {
+  return normaliseMedia(project).flatMap(function (m) { return m.items || [m]; });
 }
 
 
@@ -1443,7 +1539,8 @@ async function build() {
   // The stylesheet, pointing at the fingerprinted wordmark addresses. Its own
   // fingerprint is taken afterwards, so a new wordmark also means a new
   // stylesheet address.
-  let css = stripCssComments(fs.readFileSync(path.join(SRC, 'site.css'), 'utf8'));
+  // Indents and blank lines go too: every page downloads this file first.
+  let css = stripCssComments(fs.readFileSync(path.join(SRC, 'site.css'), 'utf8')).replace(/\n\s+/g, '\n');
   css = css.replace(/url\("\/(wordmark(?:-static)?\.webp)"\)/g, function (match, name) {
     return 'url("' + assets[name] + '")';
   });
@@ -1547,7 +1644,7 @@ async function build() {
   // same way its stills do. SPEC.md §23.4.
   const videos = {};
   projects.forEach(function (project) {
-    normaliseMedia(project).forEach(function (m) {
+    allMedia(project).forEach(function (m) {
       if (m.type !== 'video') return;
       const relative = project.slug + '/' + m.file;
       if (videos[relative]) return;                          // same film listed twice
@@ -1631,11 +1728,16 @@ async function build() {
 
     // The media list, with each item's files looked up: pictures get their
     // resized versions, films get their address and type.
-    const media = normaliseMedia(item).map(function (m) {
+    const media = normaliseMedia(item).map(function prepare(m) {
       const base = item.slug + '/';
       if (m.type === 'image')   return { type: 'image', alt: m.alt, record: images[base + m.file] };
       if (m.type === 'youtube') return { type: 'youtube', id: m.id, poster: images[base + m.poster] };
       if (m.type === 'video')   return { type: 'video', file: videos[base + m.file], poster: images[base + m.poster] };
+      if (m.type === 'row' || m.type === 'mosaic') {
+        return { type: m.type, note: m.note, items: m.items.map(function (p) { return Object.assign(prepare(p), { w: p.w, h: p.h }); }) };
+      }
+      if (m.type === 'facts')   return { type: 'facts', facts: m.facts };
+      if (m.type === 'section') return { type: 'section', heading: m.heading, text: m.text, dark: m.dark };
       if (m.type === 'links')   return { type: 'links', heading: m.heading, text: m.text, links: m.links };
       return null;
     }).filter(function (m) {

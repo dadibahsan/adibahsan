@@ -252,6 +252,10 @@ figure:focus-within img {
   filter: grayscale(0) contrast(1);
 }
 
+/* A project marked "colour": true — brand work, where the colours are the
+   work — shows its pictures in full colour from the start. */
+.in-colour img { filter: none; }
+
 /* On touch devices there is no hover, so images render in full colour
    permanently rather than never resolving. */
 @media (hover: none) {
@@ -613,9 +617,55 @@ figure { margin: 0; }
    whatever the mix. */
 .media { margin-top: var(--s6); }
 
-.media > * { display: block; margin-bottom: var(--s5); }
+.media > *,
+.chapter > * { display: block; margin-bottom: var(--s5); }
 
-.media > *:last-child { margin-bottom: 0; }
+.media > *:last-child,
+.chapter > *:last-child { margin-bottom: 0; }
+
+/* ---- Longer projects: chapters, collages, numbers ---------------- */
+
+.media > .chapter { margin-block: var(--s8); }
+.media > .chapter:last-child { margin-bottom: 0; }
+.chapter p { margin-top: var(--s2); }
+
+/* A dark chapter runs to both edges of the window. The shadow paints the
+   colour outwards without making the page any wider. */
+.dark {
+  padding-block: var(--s8);
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 0 0 0 100vmax var(--ink);
+  clip-path: inset(0 -100vmax);
+}
+
+/* Side by side at one height. Items wrap when they would get too small. */
+.media .side { display: flex; flex-wrap: wrap; gap: var(--s3); }
+.side > * { flex: calc(var(--r) * 9) 1 0; min-width: 5rem; }
+.side > :has(video) { min-width: 12rem; }
+.side img, .side .v { width: 100%; margin: 0; }
+
+/* The collage. Two columns on a phone; twelve from 700px, where the row
+   height equals the column width so every tile keeps its shape. */
+.mosaic { container-type: inline-size; }
+.mosaic > div { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s2); }
+.mosaic img { width: 100%; height: 100%; object-fit: cover; }
+.mosaic .full { grid-column: span 2; aspect-ratio: var(--w) / var(--h); }
+.mosaic .half { aspect-ratio: 1; }
+.chapter > .mosaic-note { margin-top: calc(-1 * var(--s3)); font-size: 0.8125rem; }
+.dark .mosaic-note { color: var(--rule); }
+
+/* Large numbers, a word or two under each. */
+.media .facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s4) var(--s5);
+  list-style: none;
+  padding: 0;
+  margin-top: 0;
+  font-size: 0.8125rem;
+}
+.facts b { display: block; font-size: 2.25rem; font-weight: 600; line-height: 1.1; }
 
 /* A film inside the stack keeps the stack's spacing, not its own. */
 .media > .v { margin-top: 0; }
@@ -975,6 +1025,12 @@ figure { margin: 0; }
   h1 { font-size: 2.25rem; }
   h2 { font-size: 1.375rem; }
 
+  .mosaic > div {
+    grid-template-columns: repeat(12, 1fr);
+    grid-auto-rows: calc((100cqw - 11 * var(--s2)) / 12);
+  }
+  .mosaic .full, .mosaic .half { grid-area: span var(--h) / span var(--w); aspect-ratio: auto; }
+
   .row-link {
     flex-direction: row;
     align-items: baseline;
@@ -1080,6 +1136,8 @@ figure { margin: 0; }
     height: auto;
     clip-path: none;
   }
+
+  .dark { background: none; color: inherit; box-shadow: none; }
 
   /* Images print in full colour, not desaturated. */
   img { filter: none; }

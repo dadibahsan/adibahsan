@@ -87,3 +87,20 @@ One line per decision: what we decided, and why. Newest at the bottom. Updated a
 - The build warns when the footer year is old, but never changes it: the same input must build the same site.
 - npm run check (check.js) looks for broken links, missing descriptions, oversized files and broken design rules: the old checker was lost in a temporary folder.
 - sharp stays on 0.33.5 despite a security notice: it only opens the owner's own pictures, and the newer version could change every image.
+
+## DRMC Math Club project, 2026-12-29
+- DRMC Math Club sits second, after Athar and before Edits for the Feed, as a normal row: the owner rates it above the edits but does not want it to compete with Athar.
+- The page is split into parts (Brand guide, Summit, Fibonacci 3.0, The launch): brands should see one identity carried through several kinds of work.
+- The owner designed both the cover and the inside of Fibonacci 3.0: confirmed by the owner and by the marks on the magazine's credits page.
+- Projects can use "section" headings, "row" (two or three pictures side by side) and "colour": true (never grey): this project covers several kinds of work and its colours are the work.
+- Page 5 of the brand guide (a still that looks like Tony Stark), other companies' adverts, and students' names and faces are left out: they belong to others or are private.
+- The AB Group advert appears once, small and cropped, with one line under it: the owner made that advert and asked for a subtle hint.
+- The five pasted magazine spreads were replaced by the three mountains (day, sunset, night) and a collage of cropped artwork on a dark band: the owner wanted a creative layout, not pasted pages.
+- Projects can use "mosaic" (a collage), "facts" (large numbers) and "dark": true on a section: the collage and band needed them, and they work without JavaScript.
+- Magazine pictures combine the print file's sharpness with the reading copy's colours: the print file alone is set for ink and looks dull on screens.
+- The page says "For", not "Client", and never says volunteer: it was voluntary work, and the owner wants it to read as neither charity nor a paid job ("clientLabel" sets the word).
+- The built site.css has no indents or blank lines: it saves about 1 KB on every page and keeps this page under the 30 KB limit.
+- Artwork showing drmcmathclub.com is left out and the site is not linked: on 2026-12-29 that address redirected to nagad-88-bd.click.
+- Originals live in D:\Personal Brand\media-originals\DRMC MATH CLUB, not in media/: the promo is 119 MB and GitHub refuses files over 100 MB.
+- Web copies of the three videos match the originals about 98%, not 99%: film grain is lost, and the promo has to stay under 25 MB.
+- The DRMC intro is the owner's own account (first magazine, learned consistency and campaign direction), and each section text is one plain line: the owner called the earlier wording sloppy.
