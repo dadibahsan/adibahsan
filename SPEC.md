@@ -201,6 +201,7 @@ portfolio/
 │
 ├── build.js                      # the generator
 ├── serve.js                      # local preview server
+├── video-worker.mjs              # runs on Cloudflare: lets videos skip and rewind
 ├── package.json
 ├── .gitignore
 ├── CLAUDE.md                     # notes for the coding agent (see §21.3)
@@ -338,7 +339,7 @@ Rules the build enforces:
 - Every file named must exist. A missing one fails the build and lists what *is* in the folder.
 - A film longer than the stated `runtime` is flagged — the work can't be shorter than a clip of it. A film *shorter* than the runtime is fine; that's an excerpt.
 
-A film served from here is copied to `dist/m/<slug>/` untouched — no re-encoding. Export sensibly: 1080p, H.264, AAC, and a bitrate that keeps the whole file under 24 MB. **For anything longer than about two minutes, YouTube will look better.** Self-hosting is for a piece that can't be on YouTube — a music claim, or a client who won't have it there.
+A film served from here is copied to `dist/m/<slug>/` untouched — no re-encoding. On the live site it passes through `video-worker.mjs`, a small helper that runs on Cloudflare (never in the visitor's browser) and sends just the part the player asks for, which is what makes skipping and rewinding work. Export sensibly: 1080p, H.264, AAC, and a bitrate that keeps the whole file under 24 MB. **For anything longer than about two minutes, YouTube will look better.** Self-hosting is for a piece that can't be on YouTube — a music claim, or a client who won't have it there.
 
 Keep total self-hosted media under ~200 MB across the whole repository.
 
@@ -1092,6 +1093,7 @@ This is a static portfolio site. The full specification is in SPEC.md — read i
 | Images look washed out | Exported in Display-P3 | Re-export as sRGB (§17.3) |
 | Poster is cropped wrong | Source wasn't 16:9 | Re-export at 1920×1080 |
 | Video shows "unavailable" | Set to Private, not Unlisted | Change on YouTube |
+| A video on the live site can't be skipped or rewound | `video-worker.mjs` is missing or not named in `wrangler.jsonc` | Run `npm run build` and publish |
 | Video blocked in some countries | Content ID claim on licensed music | §18.1 |
 | Text looks too wide | `--w-text` was changed | Return it to 36 rem |
 | Changed the CSS, nothing happened | Forgot to rebuild | `npm run build` |

@@ -1329,15 +1329,36 @@ function feedXml(site, notes) {
 // "404-page" is the supported way to say the same thing: any address matching
 // no real file serves 404.html with a genuine 404 status, which is what makes
 // search engines drop dead links.
+//
+// "main" and "run_worker_first" send videos, and only videos, through
+// video-worker.mjs. Without it Cloudflare always sends a video whole, from the
+// start, and nobody can skip or rewind. "VIDEO_SIZES" tells it how big each
+// video is, because Cloudflare does not.
+function videoSizes() {
+  const folder = path.join(DIST, 'm');
+  const sizes = {};
+  if (!fs.existsSync(folder)) return sizes;
+  fs.readdirSync(folder, { recursive: true }).map(String).sort().forEach(function (file) {
+    if (VIDEO_FILE.test(file)) {
+      sizes['/m/' + file.split(path.sep).join('/')] = fs.statSync(path.join(folder, file)).size;
+    }
+  });
+  return sizes;
+}
+
 function wranglerConfig() {
   return JSON.stringify({
     $schema: 'node_modules/wrangler/config-schema.json',
     name: 'adibahsan',
+    main: 'video-worker.mjs',
     compatibility_date: '2026-08-20',
     observability: { enabled: true },
+    vars: { VIDEO_SIZES: videoSizes() },
     assets: {
       directory: 'dist',
+      binding: 'ASSETS',
       not_found_handling: '404-page',
+      run_worker_first: ['/m/*.mp4', '/m/*.webm', '/m/*.mov'],
     },
   }, null, 2) + '\n';
 }

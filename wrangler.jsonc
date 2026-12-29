@@ -1,12 +1,30 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "adibahsan",
+  "main": "video-worker.mjs",
   "compatibility_date": "2026-08-20",
   "observability": {
     "enabled": true
   },
+  "vars": {
+    "VIDEO_SIZES": {
+      "/m/drmc-math-club/promo.mp4": 22878297,
+      "/m/drmc-math-club/story.mp4": 11859545,
+      "/m/drmc-math-club/summit.mp4": 15384136,
+      "/m/notes/scene-breakdown-the-day-baghdad-fell/breakdown.mp4": 14310473,
+      "/m/notes/scene-breakdown-the-map/breakdown.mp4": 7149815,
+      "/m/social-edits/hero.mp4": 14770586,
+      "/m/yacine-tareb/Yacine Athar Series.mp4": 23594894
+    }
+  },
   "assets": {
     "directory": "dist",
-    "not_found_handling": "404-page"
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": [
+      "/m/*.mp4",
+      "/m/*.webm",
+      "/m/*.mov"
+    ]
   }
 }

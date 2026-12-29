@@ -105,3 +105,5 @@ One line per decision: what we decided, and why. Newest at the bottom. Updated a
 - Web copies of the three videos match the originals about 98%, not 99%: film grain is lost, and the promo has to stay under 25 MB.
 - The DRMC intro is the owner's own account (first magazine, learned consistency and campaign direction), and each section text is one plain line: the owner called the earlier wording sloppy.
 - The camera tile was dropped from the magazine collage and the rest line up on one grid: its black film edges vanished into the dark band and made the last row look broken.
+- Videos on the live site go through video-worker.mjs on Cloudflare: its plain hosting always sends a video whole, so nobody could skip or rewind, and Safari may not play it at all.
+- That helper is not JavaScript on the page: visitors never download it, and the site still works with JavaScript off. It handles only videos, so a fault there cannot break pages.

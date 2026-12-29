@@ -70,9 +70,8 @@ const server = http.createServer(function (request, response) {
 
   // A video player does not download a film in one go — it asks for small
   // chunks as you watch and, crucially, when you drag the scrubber. That is a
-  // "range request". The preview answers those. The live site does not:
-  // Cloudflare always sends the whole file, so videos start slower there than
-  // they do here. Keep them small.
+  // "range request". The preview answers those here; on the live site
+  // video-worker.mjs does the same job.
   const range = request.headers.range;
   if (range && fs.existsSync(target) && fs.statSync(target).isFile()) {
     const total = fs.statSync(target).size;
