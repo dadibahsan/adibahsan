@@ -94,7 +94,7 @@ One line per decision: what we decided, and why. Newest at the bottom. Updated a
 - The owner designed both the cover and the inside of Fibonacci 3.0: confirmed by the owner and by the marks on the magazine's credits page.
 - Projects can use "section" headings, "row" (two or three pictures side by side) and "colour": true (never grey): this project covers several kinds of work and its colours are the work.
 - Page 5 of the brand guide (a still that looks like Tony Stark), other companies' adverts, and students' names and faces are left out: they belong to others or are private.
-- The AB Group advert appears once, small and cropped, with one line under it: the owner made that advert and asked for a subtle hint.
+- The AB Group advert appears once, small but whole, with one line under it: the owner made it and wants the full advert visible.
 - The five pasted magazine spreads were replaced by the three mountains (day, sunset, night) and a collage of cropped artwork on a dark band: the owner wanted a creative layout, not pasted pages.
 - Projects can use "mosaic" (a collage), "facts" (large numbers) and "dark": true on a section: the collage and band needed them, and they work without JavaScript.
 - Magazine pictures combine the print file's sharpness with the reading copy's colours: the print file alone is set for ink and looks dull on screens.
@@ -104,3 +104,4 @@ One line per decision: what we decided, and why. Newest at the bottom. Updated a
 - Originals live in D:\Personal Brand\media-originals\DRMC MATH CLUB, not in media/: the promo is 119 MB and GitHub refuses files over 100 MB.
 - Web copies of the three videos match the originals about 98%, not 99%: film grain is lost, and the promo has to stay under 25 MB.
 - The DRMC intro is the owner's own account (first magazine, learned consistency and campaign direction), and each section text is one plain line: the owner called the earlier wording sloppy.
+- The camera tile was dropped from the magazine collage and the rest line up on one grid: its black film edges vanished into the dark band and made the last row look broken.

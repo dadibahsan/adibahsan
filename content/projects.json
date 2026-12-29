@@ -173,28 +173,22 @@
             "h": 4
           },
           {
-            "image": "magazine/06-spiral.jpg",
-            "alt": "Black and orange dots forming a sunflower spiral on yellow",
-            "w": 7,
-            "h": 2
-          },
-          {
-            "image": "magazine/07-lenses.jpg",
-            "alt": "Through the Lenses: an old film camera on a yellow frame of film",
-            "w": 6,
-            "h": 3
-          },
-          {
             "image": "magazine/08-seeds.jpg",
             "alt": "The centre of a sunflower with yellow seeds forming the number 3",
-            "w": 3,
-            "h": 3
+            "w": 4,
+            "h": 4
           },
           {
             "image": "magazine/09-ab-group.jpg",
-            "alt": "Part of an advert for AB Group: an office tower at dusk with the line From the ground up",
+            "alt": "The full AB Group advert: an office tower at dusk with the line From the ground up",
             "w": 3,
-            "h": 3
+            "h": 4
+          },
+          {
+            "image": "magazine/06-spiral.jpg",
+            "alt": "Black and orange dots forming a sunflower spiral on yellow",
+            "w": 5,
+            "h": 2
           }
         ],
         "note": "I also made the AB Group advert."

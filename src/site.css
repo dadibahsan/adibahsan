@@ -651,7 +651,7 @@ figure { margin: 0; }
 .mosaic > div { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s2); }
 .mosaic img { width: 100%; height: 100%; object-fit: cover; }
 .mosaic .full { grid-column: span 2; aspect-ratio: var(--w) / var(--h); }
-.mosaic .half { aspect-ratio: 1; }
+.mosaic .half { aspect-ratio: var(--w) / var(--h); }
 .chapter > .mosaic-note { margin-top: calc(-1 * var(--s3)); font-size: 0.8125rem; }
 .dark .mosaic-note { color: var(--rule); }
 
